@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Security – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main">
+<div class="topbar"><div class="topbar-title">Security & Privacy</div></div>
+<div class="content"><div class="g2 a1">
+  <!-- Left -->
+  <div>
+    <div class="card mb-4">
+      <div class="card-title mb-4">🔑 Change Password</div>
+      <div class="field"><label class="label">Current Password</label><div class="input-rel"><input class="input" type="password" id="cp"/><button class="input-icon" onclick="eyeToggle('cp',this)">👁</button></div></div>
+      <div class="field"><label class="label">New Password</label><div class="input-rel"><input class="input" type="password" id="np" placeholder="Minimum 8 characters"/><button class="input-icon" onclick="eyeToggle('np',this)">👁</button></div></div>
+      <div class="field"><label class="label">Confirm New Password</label><div class="input-rel"><input class="input" type="password" id="cfp"/><button class="input-icon" onclick="eyeToggle('cfp',this)">👁</button></div></div>
+      <div id="pwMsg" style="font-size:12.5px;margin-bottom:10px;display:none;"></div>
+      <button class="btn btn-blue btn-full" onclick="changePw()">Update Password</button>
+    </div>
+    <div class="card">
+      <div class="card-title mb-1">🛡️ Two-Factor Authentication</div>
+      <p class="hint mb-4">Add extra protection to your account beyond just a password.</p>
+      <div class="set-row">
+        <div class="set-left"><div class="set-ico" style="background:var(--blue-light);">📱</div><div><div class="set-title">Authenticator App (TOTP)</div><div class="set-desc" id="totpDesc">Not enabled</div></div></div>
+        <label class="tog"><input type="checkbox" id="totpT" onchange="toggle2FA(this)"/><span class="tog-track"></span></label>
+      </div>
+      <div id="totpPanel" style="display:none;background:var(--blue-light);border-radius:var(--r);padding:14px;margin-top:10px;">
+        <p style="font-size:12.5px;font-weight:600;margin-bottom:8px;">Enter the 6-digit code sent to your email:</p>
+        <div class="otp-row" style="justify-content:flex-start;gap:6px;margin:0 0 10px;">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+        </div>
+        <button class="btn btn-blue btn-sm" onclick="confirm2FA()">Confirm & Enable</button>
+      </div>
+      <div class="set-row">
+        <div class="set-left"><div class="set-ico" style="background:var(--green-light);">💬</div><div><div class="set-title">SMS Verification</div><div class="set-desc" id="smsDesc">Not enabled</div></div></div>
+        <label class="tog"><input type="checkbox" id="smsT" onchange="toggleSMS(this)"/><span class="tog-track"></span></label>
+      </div>
+      <div class="set-row">
+        <div class="set-left"><div class="set-ico" style="background:var(--orange-light);">📧</div><div><div class="set-title">Email Login Alerts</div><div class="set-desc">Notify me on every new sign-in</div></div></div>
+        <label class="tog"><input type="checkbox" id="emailT" checked onchange="toggleEmail(this)"/><span class="tog-track"></span></label>
+      </div>
+    </div>
+  </div>
+  <!-- Right -->
+  <div>
+    <div class="card mb-4">
+      <div class="card-title mb-1">📱 Trusted Devices</div>
+      <p class="hint mb-4">All devices currently signed in to your account.</p>
+      <div id="devList"></div>
+      <button class="btn btn-ghost btn-sm fw mt-3" onclick="signOutAll()">Sign out all other devices</button>
+    </div>
+    <div class="card">
+      <div class="card-title mb-1">🔐 Recent Login Activity</div>
+      <p class="hint mb-4">The last 10 sign-in attempts on your account.</p>
+      <div id="actList"></div>
+    </div>
+  </div>
+</div></div></main><nav class="bot-nav" id="bnav"></nav></div>
+<script src="../js/core.js"></script><script src="../js/borrower.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!bGuard())return;
+  document.getElementById('sbar').innerHTML=bSidebar('security');
+  document.getElementById('bnav').innerHTML=bMobileNav('profile');
+  const b=DB.get('borrower');
+  document.getElementById('totpT').checked=b.twoFA||false;
+  document.getElementById('totpDesc').textContent=b.twoFA?'✅ Enabled':'Not enabled';
+  document.getElementById('smsT').checked=b.smsAuth||false;
+  document.getElementById('smsDesc').textContent=b.smsAuth?'✅ Enabled':'Not enabled';
+  renderDevices(b.devices||[]);
+  renderActivity(b.loginActivity||[]);
+  initOTP();
+});
+function renderDevices(devs){
+  const el=document.getElementById('devList');
+  if(!devs.length){el.innerHTML='<p class="c-muted fs-13">No trusted devices found.</p>';return;}
+  el.innerHTML=devs.map((d,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface);">
+    <div style="width:36px;height:36px;border-radius:9px;background:${d.current?'var(--blue-light)':'var(--surface)'};display:flex;align-items:center;justify-content:center;font-size:16px;">${d.name.toLowerCase().includes('iphone')||d.name.toLowerCase().includes('android')?'📱':'💻'}</div>
+    <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${d.name}${d.current?' <span class="tag tag-approved" style="font-size:10px;padding:1px 6px;">Current</span>':''}</div><div class="c-muted fs-12">${d.location} · ${d.time}</div></div>
+    ${!d.current?`<button class="btn btn-ghost btn-sm" onclick="removeDevice(${i})" style="color:var(--red);font-size:12px;">Remove</button>`:''}
+  </div>`).join('');
+}
+function renderActivity(acts){
+  const el=document.getElementById('actList');
+  if(!acts.length){el.innerHTML='<p class="c-muted fs-13">No login activity yet.</p>';return;}
+  el.innerHTML=acts.map(a=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--surface);">
+    <span style="font-size:16px;">${a.status==='success'?'✅':'❌'}</span>
+    <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${a.device}</div><div class="c-muted fs-12">${a.location} · ${a.time}</div></div>
+    <span class="tag ${a.status==='success'?'tag-approved':'tag-rejected'}">${a.status==='success'?'Success':'Failed'}</span>
+  </div>`).join('');
+}
+function toggle2FA(el){
+  if(el.checked){document.getElementById('totpPanel').style.display='block';toast('Verification code sent to your email','info');}
+  else{document.getElementById('totpPanel').style.display='none';const b=DB.get('borrower');b.twoFA=false;DB.set('borrower',b);document.getElementById('totpDesc').textContent='Not enabled';toast('2FA disabled');}
+}
+function confirm2FA(){
+  const boxes=document.querySelectorAll('#totpPanel .otp-box');
+  const code=Array.from(boxes).map(b=>b.value).join('');
+  if(code.length<6){toast('Enter all 6 digits','error');return;}
+  const b=DB.get('borrower');b.twoFA=true;DB.set('borrower',b);
+  document.getElementById('totpPanel').style.display='none';
+  document.getElementById('totpDesc').textContent='✅ Enabled';
+  toast('Two-factor authentication enabled!');
+}
+function toggleSMS(el){const b=DB.get('borrower');b.smsAuth=el.checked;DB.set('borrower',b);document.getElementById('smsDesc').textContent=el.checked?'✅ Enabled':'Not enabled';toast(el.checked?'SMS verification enabled':'SMS verification disabled');}
+function toggleEmail(el){toast(el.checked?'Email login alerts enabled':'Email login alerts disabled');}
+function removeDevice(i){if(!confirm('Remove this device?'))return;const b=DB.get('borrower');b.devices.splice(i,1);DB.set('borrower',b);renderDevices(b.devices);toast('Device removed');}
+function signOutAll(){if(!confirm('Sign out all other devices?'))return;const b=DB.get('borrower');b.devices=b.devices.filter(d=>d.current);DB.set('borrower',b);renderDevices(b.devices);toast('Signed out of all other devices');}
+function changePw(){
+  const c=document.getElementById('cp').value,n=document.getElementById('np').value,cf=document.getElementById('cfp').value;
+  const msg=document.getElementById('pwMsg');msg.style.display='none';
+  if(!c||!n||!cf){msg.style.color='var(--red)';msg.textContent='All fields are required.';msg.style.display='block';return;}
+  if(n!==cf){msg.style.color='var(--red)';msg.textContent='New passwords do not match.';msg.style.display='block';return;}
+  if(n.length<8){msg.style.color='var(--red)';msg.textContent='Password must be at least 8 characters.';msg.style.display='block';return;}
+  const b=DB.get('borrower');
+  b.loginActivity=b.loginActivity||[];
+  b.loginActivity.unshift({time:new Date().toLocaleTimeString(),device:'Password changed',location:'Account Settings',status:'success'});
+  DB.set('borrower',b);
+  msg.style.color='var(--green)';msg.textContent='✅ Password updated successfully!';msg.style.display='block';
+  document.getElementById('cp').value='';document.getElementById('np').value='';document.getElementById('cfp').value='';
+}
+</script>
+</body></html>

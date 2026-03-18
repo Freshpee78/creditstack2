@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Approved – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main">
+<div class="topbar"><div class="topbar-title">Approved Loans</div></div>
+<div class="content">
+  <div class="kpi-grid a1" id="kpis"></div>
+  <div class="card a2"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Borrower</th><th>Loan Amount</th><th>Interest</th><th>Total Recoverable</th><th>Band</th><th>Approved</th><th></th></tr></thead><tbody id="tbl"></tbody></table></div></div>
+</div></main><nav class="bot-nav" id="bnav"></nav></div>
+<script src="../js/core.js"></script><script src="../js/lender.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!lGuard())return;
+  document.getElementById('sbar').innerHTML=lSidebar('approved');
+  document.getElementById('bnav').innerHTML=lMobileNav('approved');
+  const apps=(DB.get('lender_apps')||[]).filter(a=>a.status==='approved');
+  const tv=apps.reduce((s,a)=>s+a.amount,0),ti=apps.reduce((s,a)=>s+a.interest,0);
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi kpi-green"><div class="kpi-deco">✅</div><div class="kpi-icon">✅</div><div class="kpi-val">${apps.length}</div><div class="kpi-label">Approved Loans</div></div>
+    <div class="kpi kpi-blue"><div class="kpi-deco">💰</div><div class="kpi-icon">💰</div><div class="kpi-val">${naira(tv)}</div><div class="kpi-label">Total Disbursed</div></div>
+    <div class="kpi kpi-orange"><div class="kpi-deco">📈</div><div class="kpi-icon">📈</div><div class="kpi-val">${naira(ti)}</div><div class="kpi-label">Interest Receivable</div></div>
+    <div class="kpi kpi-ink"><div class="kpi-deco">💵</div><div class="kpi-icon">💵</div><div class="kpi-val">${naira(tv+ti)}</div><div class="kpi-label">Total Recoverable</div></div>`;
+  const bC={A:'tag-a',B:'tag-b',C:'tag-c',D:'tag-d'};
+  document.getElementById('tbl').innerHTML=apps.length?apps.map(a=>`<tr onclick="go('detail.html?id=${a.id}')" style="cursor:pointer;">
+    <td><div class="tbl-name"><div class="ava ava-green">${a.initials}</div><div><div style="font-weight:700;">${a.name}</div><div class="c-muted fs-12">${a.company}</div></div></div></td>
+    <td><strong class="c-blue">${naira(a.amount)}</strong></td>
+    <td class="c-red">${naira(a.interest)}</td>
+    <td><strong>${naira(a.amount+a.interest)}</strong></td>
+    <td>${a.band?`<span class="tag ${bC[a.band]}">Band ${a.band} · ${a.score}</span>`:'—'}</td>
+    <td class="c-muted">${a.submittedAt}</td>
+    <td><a href="detail.html?id=${a.id}" class="btn btn-ghost btn-sm">View →</a></td>
+  </tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-ico">✅</div><h3>No approved loans yet</h3></div></td></tr>`;
+});
+</script>
+</body></html>

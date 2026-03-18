@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – CrediStack</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sbar"></aside>
+  <main class="main">
+    <div class="topbar">
+      <button onclick="toggleNav()" class="icon-btn" id="menuBtn" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div class="topbar-title" id="greeting"></div>
+      <div class="topbar-right">
+        <button class="btn btn-blue btn-sm" onclick="showModal('topup-m')">+ Top Up</button>
+        <div class="ava ava-blue" id="tAva" style="cursor:pointer;" onclick="go('profile.html')"></div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- Wallet + Loan -->
+      <div class="g2 a1" style="margin-bottom:18px;">
+        <div class="wallet-card">
+          <div class="wallet-row">
+            <div>
+              <div style="font-size:12px;opacity:.7;">💼 Wallet Balance</div>
+              <div class="wallet-bal" id="wBal">₦0.00</div>
+              <div class="wallet-meta" id="wMeta">No active loan</div>
+            </div>
+            <button class="wallet-action" onclick="showModal('topup-m')">Top Up</button>
+          </div>
+          <div class="wallet-stats">
+            <div class="ws-item"><div class="ws-label">Loan</div><div class="ws-val" id="wLoan">₦0.00</div></div>
+            <div class="ws-item"><div class="ws-label">Interest</div><div class="ws-val" id="wInt">₦0.00</div></div>
+            <div class="ws-item"><div class="ws-label">Status</div><div class="ws-val" id="wStatus">—</div></div>
+          </div>
+        </div>
+        <div class="card" id="loanCard">
+          <div class="card-head"><span class="card-title">Loan Summary</span><span id="loanTag"></span></div>
+          <div id="loanBody"></div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="card a2 mb-4">
+        <div class="card-title mb-3">Quick Actions</div>
+        <div class="qa-grid">
+          <a href="apply.html" class="qa"><div class="qa-ico" style="background:var(--blue-light);">💵</div>Apply for Loan</a>
+          <a href="repayment.html" class="qa"><div class="qa-ico" style="background:var(--green-light);">🔄</div>Repay Loan</a>
+          <a href="transactions.html" class="qa"><div class="qa-ico" style="background:var(--orange-light);">📊</div>Transactions</a>
+          <a href="profile.html" class="qa"><div class="qa-ico" style="background:var(--purple-light);">👤</div>My Profile</a>
+        </div>
+      </div>
+
+      <!-- Recent transactions -->
+      <div class="card a3">
+        <div class="card-head"><span class="card-title">Recent Transactions</span><a href="transactions.html" style="font-size:12.5px;color:var(--blue);font-weight:600;text-decoration:none;">View all →</a></div>
+        <div id="txList"></div>
+      </div>
+
+    </div>
+  </main>
+  <nav class="bot-nav" id="bnav"></nav>
+</div>
+
+<!-- Top Up Modal -->
+<div class="overlay" id="topup-m">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">Top Up Wallet</span><button class="modal-x" onclick="hideModal('topup-m')">✕</button></div>
+    <div class="field"><label class="label">Amount (₦)</label><div class="input-rel"><span class="input-prefix">₦</span><input class="input input-pre" type="number" id="topupAmt" placeholder="0.00"/></div></div>
+    <div class="g2 keep2" style="margin-bottom:14px;">
+      <button class="btn btn-ghost" onclick="setTU(5000)">₦5,000</button>
+      <button class="btn btn-ghost" onclick="setTU(10000)">₦10,000</button>
+      <button class="btn btn-ghost" onclick="setTU(25000)">₦25,000</button>
+      <button class="btn btn-ghost" onclick="setTU(50000)">₦50,000</button>
+    </div>
+    <p class="hint mb-4">You will be redirected to the payment gateway to complete this transaction.</p>
+    <button class="btn btn-blue btn-full" onclick="doTopUp()">Proceed to Payment</button>
+  </div>
+</div>
+
+<script src="../js/core.js"></script>
+<script src="../js/borrower.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!bGuard()) return;
+  document.getElementById('sbar').innerHTML = bSidebar('dashboard');
+  document.getElementById('bnav').innerHTML = bMobileNav('dashboard');
+  if (window.innerWidth < 1024) document.getElementById('menuBtn').style.display = 'flex';
+
+  const b = DB.get('borrower');
+  const ini = b.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('tAva').textContent = ini;
+  const hr = new Date().getHours();
+  document.getElementById('greeting').textContent = (hr<12?'Good morning':hr<17?'Good afternoon':'Good evening') + ', ' + b.name.split(' ')[0] + ' 👋';
+
+  // Wallet
+  document.getElementById('wBal').textContent = naira(b.walletBalance);
+  document.getElementById('wLoan').textContent = naira(b.loanAmount);
+  document.getElementById('wInt').textContent = naira(b.interestAmount);
+
+  const statusLabels = { pending:'⏳ Pending', approved:'✅ Approved', rejected:'❌ Rejected', null:'—' };
+  document.getElementById('wStatus').textContent = statusLabels[b.loanStatus] || '—';
+  if (b.walletBalance > 0) document.getElementById('wMeta').textContent = '✓ ' + naira(b.walletBalance) + ' available';
+
+  // Loan card
+  const loanBody = document.getElementById('loanBody');
+  const loanTag = document.getElementById('loanTag');
+  const tagMap = { pending:'tag-pending', approved:'tag-approved', rejected:'tag-rejected' };
+  const tagLbl = { pending:'Pending Review', approved:'Approved', rejected:'Rejected' };
+
+  if (b.loanStatus) {
+    loanTag.className = 'tag ' + (tagMap[b.loanStatus]||'tag-new');
+    loanTag.textContent = tagLbl[b.loanStatus] || b.loanStatus;
+  }
+
+  if (!b.loanAmount) {
+    loanBody.innerHTML = `<div class="empty" style="padding:20px;"><div class="empty-ico">💳</div><h3>No Active Loan</h3><p>Apply for a loan to get started</p><a href="apply.html" class="btn btn-blue btn-sm" style="margin-top:12px;">Apply Now</a></div>`;
+  } else if (b.loanStatus === 'approved') {
+    const total = b.loanAmount + b.interestAmount;
+    const paid = b.repaid || 0;
+    const pct = Math.min(Math.round((paid/total)*100),100);
+    loanBody.innerHTML = `
+      <div class="info-r"><span class="info-lbl">Loan Amount</span><span class="info-val">${naira(b.loanAmount)}</span></div>
+      <div class="info-r"><span class="info-lbl">Interest</span><span class="info-val c-red">${naira(b.interestAmount)}</span></div>
+      <div class="info-r"><span class="info-lbl">Total Payable</span><span class="info-val">${naira(total)}</span></div>
+      <div class="info-r"><span class="info-lbl">Outstanding</span><span class="info-val c-red">${naira(total-paid)}</span></div>
+      <div class="prog mt-3"><div class="prog-fill prog-green" style="width:${pct}%"></div></div>
+      <p class="hint mt-3">${pct}% repaid</p>
+      <a href="repayment.html" class="btn btn-green btn-full" style="margin-top:12px;">Make Repayment</a>`;
+  } else if (b.loanStatus === 'pending') {
+    loanBody.innerHTML = `<div class="alert alert-info">⏳ Your application of ${naira(b.loanAmount)} is under review. We'll notify you once a decision is made.</div><a href="apply.html" class="btn btn-ghost btn-sm fw">View Application</a>`;
+  } else if (b.loanStatus === 'rejected') {
+    loanBody.innerHTML = `<div class="alert alert-error">❌ Your loan application was not approved. You may re-apply with updated documents.</div><a href="apply.html" class="btn btn-blue btn-sm fw" style="margin-top:8px;">Re-apply</a>`;
+  }
+
+  // Transactions
+  const txs = (b.transactions||[]).slice(-5).reverse();
+  const txEl = document.getElementById('txList');
+  if (!txs.length) {
+    txEl.innerHTML = `<div class="empty" style="padding:20px;"><div class="empty-ico">🧾</div><h3>No transactions yet</h3><p>Your transaction history appears here after you apply for a loan</p></div>`;
+  } else {
+    txEl.innerHTML = txs.map(t=>`<div class="tx-r"><div class="tx-ico" style="background:${t.credit>0?'var(--green-light)':'var(--red-light)'};">${t.credit>0?'⬇️':'⬆️'}</div><div class="tx-meta"><div class="tx-name">${t.desc}</div><div class="tx-date">${t.date}</div></div><div class="tx-amt ${t.credit>0?'tx-in':'tx-out'}">${t.credit>0?'+':'-'}${naira(t.credit||t.debit)}</div></div>`).join('');
+  }
+});
+function setTU(n) { document.getElementById('topupAmt').value = n; }
+function doTopUp() {
+  const amt = parseFloat(document.getElementById('topupAmt').value);
+  if (!amt||amt<=0) { toast('Enter a valid amount','error'); return; }
+  const b = DB.get('borrower');
+  b.walletBalance += amt;
+  b.transactions = b.transactions||[];
+  b.transactions.push({ date: new Date().toLocaleDateString(), desc: 'Wallet Top-up', credit: amt, debit: 0 });
+  DB.set('borrower', b);
+  hideModal('topup-m');
+  toast('Wallet topped up!');
+  setTimeout(()=>location.reload(), 700);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In – CrediStack Borrower</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <a href="../index.html" class="brand" style="text-decoration:none;">
+      <div class="brand-mark">CS</div>
+      <div><div class="brand-name">CrediStack</div><div class="brand-sub">Borrower</div></div>
+    </a>
+    <p class="auth-tagline">Get the funds you need. Fast, fair and transparent.</p>
+    <p class="auth-sub">Apply for a loan in minutes. Track your application in real time. Repay on your schedule.</p>
+    <div class="auth-features">
+      <div class="auth-feat"><div class="auth-feat-icon">⚡</div><div class="auth-feat-text"><strong>60-second decisions</strong>Our engine scores your application instantly using your bank data.</div></div>
+      <div class="auth-feat"><div class="auth-feat-icon">🔒</div><div class="auth-feat-text"><strong>Bank-grade security</strong>Your data is encrypted end-to-end at every step.</div></div>
+      <div class="auth-feat"><div class="auth-feat-icon">📊</div><div class="auth-feat-text"><strong>Full transparency</strong>See exactly what affects your credit score.</div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-card a1">
+      <h2 class="display" style="font-size:22px;font-weight:800;color:var(--ink);margin-bottom:4px;">Welcome back</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:24px;">Sign in to your borrower account</p>
+      <div id="err" class="alert alert-error" style="display:none;"></div>
+      <div class="field"><label class="label">Email address</label><input class="input" type="email" id="email" placeholder="you@example.com" autofocus/></div>
+      <div class="field"><label class="label">Password</label><div class="input-rel"><input class="input" type="password" id="pw" placeholder="••••••••"/><button class="input-icon" onclick="eyeToggle('pw',this)">👁</button></div></div>
+      <div class="flex-b" style="margin-bottom:20px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;"><input type="checkbox" style="accent-color:var(--blue);"/> Remember me</label>
+        <a href="#" style="font-size:13px;color:var(--blue);font-weight:600;text-decoration:none;">Forgot password?</a>
+      </div>
+      <button class="btn btn-blue btn-full btn-lg" onclick="doLogin()">Sign In</button>
+      <div class="div"></div>
+      <p style="text-align:center;font-size:13px;color:var(--muted);">No account yet? <a href="signup.html" style="color:var(--blue);font-weight:600;text-decoration:none;">Create one free</a></p>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">Lender? <a href="../lender/login.html" style="color:var(--blue);text-decoration:none;font-weight:600;">Sign in here</a></p>
+    </div>
+  </div>
+</div>
+<script src="../js/core.js"></script>
+<script>
+function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const pw = document.getElementById('pw').value;
+  const err = document.getElementById('err');
+  err.style.display = 'none';
+  if (!email || !pw) { err.textContent='Please enter your email and password.'; err.style.display='flex'; return; }
+  const name = email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,l=>l.toUpperCase());
+  initBorrower(name, email);
+  DB.set('b_auth', true);
+  go('dashboard.html');
+}
+document.getElementById('pw')?.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>

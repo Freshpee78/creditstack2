@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Dashboard – CrediStack Lender</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main">
+<div class="topbar"><div class="topbar-title">Dashboard</div><div class="topbar-right"><span class="c-muted fs-12" id="today"></span></div></div>
+<div class="content">
+  <div class="kpi-grid a1" id="kpiGrid"></div>
+  <div class="g2 a2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Recent Applications</span><a href="applications.html" style="font-size:12px;color:var(--blue);font-weight:600;text-decoration:none;">View all →</a></div>
+      <div id="recentList"></div>
+    </div>
+    <div>
+      <div class="card mb-4">
+        <div class="card-title mb-3">📊 Portfolio Summary</div>
+        <div class="info-r"><span class="info-lbl">Total Loan Value</span><span class="info-val c-blue" id="pTV"></span></div>
+        <div class="info-r"><span class="info-lbl">Average Loan</span><span class="info-val" id="pAL"></span></div>
+        <div class="info-r"><span class="info-lbl">Approval Rate</span><span class="info-val c-green" id="pAR"></span></div>
+        <div class="info-r"><span class="info-lbl">Total Interest Earned</span><span class="info-val" id="pTI"></span></div>
+      </div>
+      <div class="card">
+        <div class="card-title mb-3">🎯 Risk Band Distribution</div>
+        <div id="bandDist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</main><nav class="bot-nav" id="bnav"></nav></div>
+<script src="../js/core.js"></script><script src="../js/lender.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!lGuard())return;
+  document.getElementById('sbar').innerHTML=lSidebar('dashboard');
+  document.getElementById('bnav').innerHTML=lMobileNav('dashboard');
+  document.getElementById('today').textContent=new Date().toLocaleDateString('en-NG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const apps=DB.get('lender_apps')||[];
+  const newA=apps.filter(a=>a.status==='new').length;
+  const pend=apps.filter(a=>a.status==='pending').length;
+  const appr=apps.filter(a=>a.status==='approved').length;
+  const rej=apps.filter(a=>a.status==='rejected').length;
+  document.getElementById('kpiGrid').innerHTML=`
+    <div class="kpi kpi-blue" onclick="go('applications.html')"><div class="kpi-deco">📋</div><div class="kpi-icon">📋</div><div class="kpi-val">${newA}</div><div class="kpi-label">New Applications</div></div>
+    <div class="kpi kpi-orange" onclick="go('applications.html')"><div class="kpi-deco">⏳</div><div class="kpi-icon">⏳</div><div class="kpi-val">${pend}</div><div class="kpi-label">Under Review</div></div>
+    <div class="kpi kpi-green" onclick="go('approved.html')"><div class="kpi-deco">✅</div><div class="kpi-icon">✅</div><div class="kpi-val">${appr}</div><div class="kpi-label">Approved</div></div>
+    <div class="kpi kpi-red" onclick="go('rejected.html')"><div class="kpi-deco">❌</div><div class="kpi-icon">❌</div><div class="kpi-val">${rej}</div><div class="kpi-label">Rejected</div></div>`;
+  const sMap={new:'tag-new',pending:'tag-pending',approved:'tag-approved',rejected:'tag-rejected'};
+  const sLbl={new:'New',pending:'Review',approved:'Approved',rejected:'Rejected'};
+  const recent=apps.slice(0,6);
+  document.getElementById('recentList').innerHTML=recent.length?recent.map(a=>`<a href="detail.html?id=${a.id}" style="text-decoration:none;display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--surface);cursor:pointer;">
+    <div class="ava ava-blue">${a.initials}</div>
+    <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--ink);">${a.name}</div><div class="c-muted fs-12">${a.company}</div></div>
+    <div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:var(--blue);">${naira(a.amount)}</div><div class="c-muted fs-12">${a.submittedAt}</div></div>
+    <span class="tag ${sMap[a.status]}">${sLbl[a.status]}</span>
+  </a>`).join(''):`<div class="empty" style="padding:20px;"><div class="empty-ico">📭</div><h3>No applications yet</h3></div>`;
+  const tv=apps.reduce((s,a)=>s+a.amount,0),ti=apps.reduce((s,a)=>s+a.interest,0);
+  document.getElementById('pTV').textContent=naira(tv);
+  document.getElementById('pAL').textContent=naira(apps.length?tv/apps.length:0);
+  document.getElementById('pAR').textContent=apps.length?Math.round((appr/apps.length)*100)+'%':'—';
+  document.getElementById('pTI').textContent=naira(ti);
+  const bands={A:0,B:0,C:0,D:0};
+  apps.filter(a=>a.band).forEach(a=>{if(bands[a.band]!==undefined)bands[a.band]++;});
+  const tot=Object.values(bands).reduce((s,v)=>s+v,0)||1;
+  const bc={A:'var(--green)',B:'var(--blue)',C:'var(--orange)',D:'var(--red)'};
+  document.getElementById('bandDist').innerHTML=Object.entries(bands).map(([b,c])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><span class="tag tag-${b.toLowerCase()}" style="width:28px;justify-content:center;font-size:11px;">${b}</span><div style="flex:1;"><div class="prog"><div class="prog-fill" style="background:${bc[b]};width:${(c/tot)*100}%;"></div></div></div><span style="font-size:12.5px;font-weight:700;color:${bc[b]};">${c}</span></div>`).join('');
+});
+</script>
+</body></html>

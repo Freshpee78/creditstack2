@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Apply for Loan – CrediStack</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sbar"></aside>
+  <main class="main">
+    <div class="topbar"><div class="topbar-title">Loan Application</div></div>
+    <div class="content">
+      <!-- Steps -->
+      <div class="steps-bar a1" id="stepsBar">
+        <div class="step"><div class="step-dot active" id="sd1">1</div><div class="step-lbl active" id="sl1">Amount</div></div>
+        <div class="step-line" id="sl12"></div>
+        <div class="step"><div class="step-dot" id="sd2">2</div><div class="step-lbl" id="sl2">Identity</div></div>
+        <div class="step-line" id="sl23"></div>
+        <div class="step"><div class="step-dot" id="sd3">3</div><div class="step-lbl" id="sl3">Statement</div></div>
+        <div class="step-line" id="sl34"></div>
+        <div class="step"><div class="step-dot" id="sd4">4</div><div class="step-lbl" id="sl4">Confirm</div></div>
+      </div>
+
+      <!-- Step 1: Amount -->
+      <div id="s1" class="a2">
+        <div class="card mb-4">
+          <div style="background:linear-gradient(135deg,var(--ink-2),var(--ink-3));border-radius:var(--r);padding:18px;color:white;margin-bottom:18px;">
+            <div style="font-size:12px;opacity:.65;margin-bottom:4px;">Available Loan Range</div>
+            <div class="display" style="font-size:22px;font-weight:800;">₦20,000 — ₦2,000,000</div>
+            <div style="font-size:12px;opacity:.5;margin-top:4px;">Interest rate: 10% flat per loan</div>
+          </div>
+          <div class="card-title mb-3">Choose loan amount</div>
+          <div class="loan-opts" id="loGrid"></div>
+          <div style="margin-top:16px;" class="field">
+            <label class="label">Or enter a custom amount (₦)</label>
+            <div class="input-rel"><span class="input-prefix">₦</span><input class="input input-pre" type="number" id="custAmt" placeholder="e.g. 180,000" oninput="customAmt(this.value)"/></div>
+          </div>
+          <div id="sumBox" style="display:none;margin-top:14px;padding:14px;background:var(--blue-light);border-radius:var(--r);">
+            <div class="flex-b" style="margin-bottom:6px;"><span class="c-muted fs-13">Requested Amount</span><strong id="sAmt"></strong></div>
+            <div class="flex-b" style="margin-bottom:6px;"><span class="c-muted fs-13">Interest (10%)</span><strong class="c-red" id="sInt"></strong></div>
+            <div class="flex-b" style="padding-top:8px;border-top:1px solid var(--blue-mid);"><span class="c-muted fs-13">Total Repayable</span><strong class="c-blue" id="sTotal"></strong></div>
+          </div>
+        </div>
+        <button class="btn btn-blue btn-full btn-lg" id="s1Btn" disabled onclick="goStep(2)">Continue →</button>
+      </div>
+
+      <!-- Step 2: Identity -->
+      <div id="s2" style="display:none;">
+        <div class="card a1">
+          <h3 class="display" style="font-size:17px;font-weight:800;margin-bottom:4px;">Identity Verification</h3>
+          <p class="hint mb-4">Your BVN or NIN is used to verify your identity. It is encrypted and never shared.</p>
+          <div class="field"><label class="label">BVN or NIN (11 digits)</label><input class="input" type="tel" id="bvnIn" inputmode="numeric" maxlength="11" placeholder="Enter your 11-digit BVN or NIN"/></div>
+          <div class="field"><label class="label">Date of Birth</label><input class="input" type="date" id="dobIn"/></div>
+          <div class="field"><label class="label">Mother's Maiden Name</label><input class="input" type="text" id="maidenIn" placeholder="For identity verification"/></div>
+          <div id="s2err" class="err-msg"></div>
+          <div class="flex-c" style="gap:10px;margin-top:6px;">
+            <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+            <button class="btn btn-blue fw" onclick="submitIdentity()">Verify Identity →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Bank Statement -->
+      <div id="s3" style="display:none;">
+        <div class="card a1">
+          <h3 class="display" style="font-size:17px;font-weight:800;margin-bottom:4px;">Upload Bank Statement</h3>
+          <p class="hint mb-4">Upload your last 6 months bank statement. Accepted format: PDF (max 5MB).</p>
+          <label for="stmtIn" style="cursor:pointer;display:block;">
+            <div class="drop-zone" id="dzone"><div class="dz-icon">📄</div><div id="dzLabel"><p style="font-weight:600;color:var(--ink-3);">Click to upload bank statement</p><small class="c-muted">PDF format · Max 5MB · Last 6 months</small></div></div>
+          </label>
+          <input type="file" id="stmtIn" accept=".pdf" style="display:none;" onchange="handleFile('stmtIn','dzone','dzLabel','s3Btn')"/>
+          <div class="alert alert-warning" style="margin-top:14px;">⚠️ Make sure your statement clearly shows your name, account number and at least 3 months of transactions.</div>
+          <div class="flex-c" style="gap:10px;margin-top:16px;">
+            <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+            <button class="btn btn-blue fw" id="s3Btn" disabled onclick="goStep(4)">Submit Application →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div id="s4" style="display:none;">
+        <div class="card a1" style="text-align:center;padding:44px 28px;">
+          <div style="width:72px;height:72px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px;">✅</div>
+          <h2 class="display" style="font-size:24px;font-weight:800;">Application Submitted!</h2>
+          <p class="c-muted" style="margin-top:8px;line-height:1.6;font-size:14px;">Your loan application of <strong class="c-blue" id="s4Amt"></strong> has been received and is under review by our team.</p>
+          <div style="background:var(--surface);border-radius:var(--r);padding:16px;margin:18px 0;text-align:left;">
+            <div class="info-r"><span class="info-lbl">Application ID</span><span class="info-val">#CS<span id="s4ID"></span></span></div>
+            <div class="info-r"><span class="info-lbl">Amount</span><span class="info-val" id="s4A"></span></div>
+            <div class="info-r"><span class="info-lbl">Interest</span><span class="info-val c-red" id="s4I"></span></div>
+            <div class="info-r"><span class="info-lbl">Status</span><span class="tag tag-pending">Pending Review</span></div>
+            <div class="info-r"><span class="info-lbl">Expected Review</span><span class="info-val">Within 10 minutes</span></div>
+          </div>
+          <a href="dashboard.html" class="btn btn-blue btn-full btn-lg">Go to Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <nav class="bot-nav" id="bnav"></nav>
+</div>
+<script src="../js/core.js"></script><script src="../js/borrower.js"></script>
+<script>
+let pickedAmt = 0;
+const AMOUNTS = [20000,50000,100000,200000,350000,500000,750000,1000000];
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!bGuard())return;
+  document.getElementById('sbar').innerHTML=bSidebar('apply');
+  document.getElementById('bnav').innerHTML=bMobileNav('apply');
+  document.getElementById('loGrid').innerHTML=AMOUNTS.map(a=>`<div class="lo" onclick="pickAmt(${a},this)"><div class="lo-amt">${naira(a)}</div><div class="lo-int">Interest</div><div class="lo-int-val">${naira(a*0.1)}</div></div>`).join('');
+});
+function pickAmt(a,el){document.querySelectorAll('.lo').forEach(l=>l.classList.remove('picked'));el.classList.add('picked');pickedAmt=a;document.getElementById('custAmt').value='';updateSum(a);}
+function customAmt(v){const a=parseFloat(v);document.querySelectorAll('.lo').forEach(l=>l.classList.remove('picked'));if(a>=5000){pickedAmt=a;updateSum(a);}else{pickedAmt=0;document.getElementById('sumBox').style.display='none';document.getElementById('s1Btn').disabled=true;}}
+function updateSum(a){const i=a*0.1;document.getElementById('sAmt').textContent=naira(a);document.getElementById('sInt').textContent=naira(i);document.getElementById('sTotal').textContent=naira(a+i);document.getElementById('sumBox').style.display='block';document.getElementById('s1Btn').disabled=false;}
+function goStep(n){
+  for(let i=1;i<=4;i++){const el=document.getElementById('s'+i);if(el)el.style.display=i===n?'block':'none';}
+  for(let i=1;i<=4;i++){const d=document.getElementById('sd'+i),l=document.getElementById('sl'+i);if(i<n){d.className='step-dot done';d.textContent='✓';l.className='step-lbl';}else if(i===n){d.className='step-dot active';d.textContent=i;l.className='step-lbl active';}else{d.className='step-dot';d.textContent=i;l.className='step-lbl';}if(i<4){const ln=document.getElementById('sl'+i+(i+1));if(ln)ln.className='step-line'+(i<n?' done':'');}}
+  if(n===4)submitApp();
+  window.scrollTo(0,0);
+}
+function submitIdentity(){const bvn=document.getElementById('bvnIn').value,dob=document.getElementById('dobIn').value,err=document.getElementById('s2err');if(bvn.length!==11){err.textContent='BVN/NIN must be exactly 11 digits.';err.style.display='block';return;}if(!dob){err.textContent='Date of birth is required.';err.style.display='block';return;}err.style.display='none';const b=DB.get('borrower');b.bvn=bvn;b.dob=dob;DB.set('borrower',b);goStep(3);}
+function submitApp(){
+  const b=DB.get('borrower'),int=pickedAmt*0.1;
+  b.loanAmount=pickedAmt;b.interestAmount=int;b.loanStatus='pending';b.walletBalance=pickedAmt;b.bankUploaded=true;
+  b.transactions=b.transactions||[];
+  b.transactions.push({date:new Date().toLocaleDateString(),desc:'Loan Disbursement (Pending)',credit:pickedAmt,debit:0});
+  b.transactions.push({date:new Date().toLocaleDateString(),desc:'Interest Charge',credit:0,debit:int});
+  DB.set('borrower',b);
+  // Push to lender
+  const apps=DB.get('lender_apps')||[];
+  apps.unshift({id:Date.now(),name:b.name,initials:b.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase(),company:'Personal / Individual',email:b.email,phone:b.phone||'—',amount:pickedAmt,interest:int,status:'new',bvn:b.bvn,bankUploaded:true,scoreGenerated:false,score:null,band:null,submittedAt:'Just now',transactions:[],riskBreakdown:{incomeStability:0,cashFlow:0,liquidity:0,expenseConsistency:0},financials:{avgIncome:0,avgExpenses:0,netCashFlow:0,dti:0}});
+  DB.set('lender_apps',apps);
+  const id=Math.floor(Math.random()*90000+10000);
+  document.getElementById('s4Amt').textContent=naira(pickedAmt);
+  document.getElementById('s4ID').textContent=id;
+  document.getElementById('s4A').textContent=naira(pickedAmt);
+  document.getElementById('s4I').textContent=naira(int);
+}
+</script>
+</body>
+</html>

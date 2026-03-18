@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Applications – CrediStack Lender</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main">
+<div class="topbar"><div class="topbar-title">Loan Applications</div><div class="topbar-right"><span class="tag tag-new" id="countTag"></span></div></div>
+<div class="content">
+  <div class="card a1 mb-4">
+    <div class="input-rel mb-4"><span class="input-prefix">🔍</span><input class="input input-pre" type="text" id="srch" placeholder="Search by name or company…" oninput="render()"/></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" id="statusFilters">
+      <button class="btn btn-ghost btn-sm active" data-s="all" onclick="setSt('all',this)">All</button>
+      <button class="btn btn-ghost btn-sm" data-s="new" onclick="setSt('new',this)">New</button>
+      <button class="btn btn-ghost btn-sm" data-s="pending" onclick="setSt('pending',this)">Under Review</button>
+      <button class="btn btn-ghost btn-sm" data-s="approved" onclick="setSt('approved',this)">Approved</button>
+      <button class="btn btn-ghost btn-sm" data-s="rejected" onclick="setSt('rejected',this)">Rejected</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="bandFilters">
+      <span class="c-muted fs-12" style="padding:4px 0;width:100%;">Filter by Risk Band:</span>
+      <button class="btn btn-ghost btn-sm active" data-b="all" onclick="setBnd('all',this)">All Bands</button>
+      <button class="btn btn-ghost btn-sm" data-b="A" onclick="setBnd('A',this)" style="color:var(--green);border-color:var(--green);">A – Low Risk</button>
+      <button class="btn btn-ghost btn-sm" data-b="B" onclick="setBnd('B',this)" style="color:var(--blue);border-color:var(--blue);">B – Medium</button>
+      <button class="btn btn-ghost btn-sm" data-b="C" onclick="setBnd('C',this)" style="color:var(--orange);border-color:var(--orange);">C – High</button>
+      <button class="btn btn-ghost btn-sm" data-b="D" onclick="setBnd('D',this)" style="color:var(--red);border-color:var(--red);">D – Very High</button>
+    </div>
+  </div>
+  <div class="card a2"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Applicant</th><th>Loan Amount</th><th>Interest</th><th>Risk Band</th><th>Status</th><th>Applied</th><th></th></tr></thead><tbody id="appTbl"></tbody></table></div></div>
+</div></main><nav class="bot-nav" id="bnav"></nav></div>
+<script src="../js/core.js"></script><script src="../js/lender.js"></script>
+<script>
+let curSt='all',curBnd='all';
+document.addEventListener('DOMContentLoaded',()=>{if(!lGuard())return;document.getElementById('sbar').innerHTML=lSidebar('applications');document.getElementById('bnav').innerHTML=lMobileNav('applications');render();});
+function setSt(s,btn){curSt=s;document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('active',b.dataset.s===s);if(s!=='all'&&b.dataset.s===s)b.style.background=s==='approved'?'var(--green-light)':s==='rejected'?'var(--red-light)':s==='pending'?'var(--orange-light)':'var(--blue-light)';else if(b.dataset.s!==s)b.style.background='';});render();}
+function setBnd(b,btn){curBnd=b;document.querySelectorAll('[data-b]').forEach(el=>{el.classList.toggle('active',el.dataset.b===b);});render();}
+function render(){
+  const apps=DB.get('lender_apps')||[],srch=document.getElementById('srch').value.toLowerCase();
+  const filtered=apps.filter(a=>{
+    const ms=!srch||a.name.toLowerCase().includes(srch)||a.company.toLowerCase().includes(srch);
+    const ms2=curSt==='all'||a.status===curSt;
+    const mb=curBnd==='all'||a.band===curBnd;
+    return ms&&ms2&&mb;
+  });
+  document.getElementById('countTag').textContent=filtered.length+' applications';
+  const sM={new:'tag-new',pending:'tag-pending',approved:'tag-approved',rejected:'tag-rejected'};
+  const sL={new:'New',pending:'Under Review',approved:'Approved',rejected:'Rejected'};
+  const bC={A:'tag-a',B:'tag-b',C:'tag-c',D:'tag-d'};
+  document.getElementById('appTbl').innerHTML=filtered.length?filtered.map(a=>`<tr onclick="go('detail.html?id=${a.id}')" style="cursor:pointer;">
+    <td><div class="tbl-name"><div class="ava ava-blue">${a.initials}</div><div><div style="font-weight:700;">${a.name}</div><div class="c-muted fs-12">${a.company}</div></div></div></td>
+    <td><strong class="c-blue">${naira(a.amount)}</strong></td>
+    <td class="c-muted">${naira(a.interest)}</td>
+    <td>${a.band?`<span class="tag ${bC[a.band]}">Band ${a.band} · ${a.score}</span>`:'<span class="tag" style="background:var(--surface);color:var(--muted);">Pending</span>'}</td>
+    <td><span class="tag ${sM[a.status]}">${sL[a.status]}</span></td>
+    <td class="c-muted">${a.submittedAt}</td>
+    <td><a href="detail.html?id=${a.id}" class="btn btn-ghost btn-sm">View →</a></td>
+  </tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-ico">🔍</div><h3>No results found</h3><p>Try adjusting your filters</p></div></td></tr>`;
+}
+</script>
+</body></html>

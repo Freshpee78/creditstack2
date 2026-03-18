@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Repayment – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main"><div class="topbar"><div class="topbar-title">Loan Repayment</div></div><div class="content"><div id="body"></div></div></main><nav class="bot-nav" id="bnav"></nav></div>
+<div class="overlay" id="rep-m">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">Make Repayment</span><button class="modal-x" onclick="hideModal('rep-m')">✕</button></div>
+    <div style="background:var(--blue-light);border-radius:var(--r);padding:14px;margin-bottom:14px;"><p class="hint">Outstanding Balance</p><p class="display c-blue" style="font-size:26px;font-weight:800;" id="mOutstanding"></p></div>
+    <div id="repOpts" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+    <button class="btn btn-green btn-full" onclick="confirmRepay()">Confirm Repayment</button>
+  </div>
+</div>
+<script src="../js/core.js"></script><script src="../js/borrower.js"></script>
+<script>
+let repMode='full';
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!bGuard())return;
+  document.getElementById('sbar').innerHTML=bSidebar('repayment');
+  document.getElementById('bnav').innerHTML=bMobileNav('repayment');
+  const b=DB.get('borrower');
+  const el=document.getElementById('body');
+  if(!b.loanStatus||b.loanStatus==='pending'){el.innerHTML=`<div class="card" style="text-align:center;padding:48px;"><div class="empty-ico">💳</div><h3 class="display" style="font-size:18px;font-weight:700;margin-top:10px;">${b.loanStatus==='pending'?'Loan Under Review':'No Active Loan'}</h3><p class="c-muted" style="margin-top:6px;">${b.loanStatus==='pending'?'Repayment will be available once your loan is approved.':'Apply for a loan to get started.'}</p><a href="apply.html" class="btn btn-blue" style="margin-top:18px;">Apply Now</a></div>`;return;}
+  if(b.loanStatus==='rejected'){el.innerHTML=`<div class="alert alert-error">Your loan application was rejected. <a href="apply.html" style="color:var(--red);font-weight:700;">Re-apply</a></div>`;return;}
+  const total=b.loanAmount+b.interestAmount,paid=b.repaid||0,outstanding=total-paid,pct=Math.min(Math.round((paid/total)*100),100);
+  el.innerHTML=`
+    <div class="kpi-grid a1">
+      <div class="kpi kpi-blue"><div class="kpi-deco">💰</div><div class="kpi-icon">💰</div><div class="kpi-val">${naira(b.loanAmount)}</div><div class="kpi-label">Loan Amount</div></div>
+      <div class="kpi kpi-orange"><div class="kpi-deco">📈</div><div class="kpi-icon">📈</div><div class="kpi-val">${naira(b.interestAmount)}</div><div class="kpi-label">Interest</div></div>
+      <div class="kpi kpi-red"><div class="kpi-deco">⏳</div><div class="kpi-icon">⏳</div><div class="kpi-val">${naira(outstanding)}</div><div class="kpi-label">Outstanding</div></div>
+      <div class="kpi kpi-green"><div class="kpi-deco">✅</div><div class="kpi-icon">✅</div><div class="kpi-val">${naira(paid)}</div><div class="kpi-label">Amount Paid</div></div>
+    </div>
+    <div class="card a2"><div class="card-head"><span class="card-title">Repayment Progress</span><span class="fw-7 c-green">${pct}%</span></div>
+    <div class="prog" style="height:10px;margin-bottom:16px;"><div class="prog-fill prog-green" style="width:${pct}%"></div></div>
+    <div class="info-r"><span class="info-lbl">Total Payable</span><span class="info-val">${naira(total)}</span></div>
+    <div class="info-r"><span class="info-lbl">Paid So Far</span><span class="info-val c-green">${naira(paid)}</span></div>
+    <div class="info-r"><span class="info-lbl">Outstanding Balance</span><span class="info-val c-red">${naira(outstanding)}</span></div>
+    <button class="btn btn-green btn-full btn-lg" style="margin-top:18px;" onclick="openRepay(${outstanding})">Make Repayment</button></div>`;
+  document.getElementById('mOutstanding').textContent=naira(outstanding);
+  document.getElementById('repOpts').innerHTML=`
+    <div id="rFull" onclick="selMode('full')" style="border:1.5px solid var(--blue);background:var(--blue-light);border-radius:var(--r);padding:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;"><div><p style="font-weight:700;">Full Payment</p><p class="hint">Clear entire outstanding balance</p></div><strong class="c-blue">${naira(outstanding)}</strong></div>
+    <div id="rPart" onclick="selMode('partial')" style="border:1.5px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;"><p style="font-weight:700;">Partial Payment</p><p class="hint">Pay any amount you can</p><input class="input" type="number" id="partAmt" placeholder="Enter amount" style="margin-top:8px;display:none;" onclick="event.stopPropagation()"/></div>`;
+});
+function openRepay(o){showModal('rep-m');}
+function selMode(m){repMode=m;document.getElementById('rFull').style.borderColor=m==='full'?'var(--blue)':'var(--border)';document.getElementById('rFull').style.background=m==='full'?'var(--blue-light)':'var(--white)';document.getElementById('rPart').style.borderColor=m==='partial'?'var(--blue)':'var(--border)';document.getElementById('rPart').style.background=m==='partial'?'var(--blue-light)':'var(--white)';document.getElementById('partAmt').style.display=m==='partial'?'block':'none';}
+function confirmRepay(){
+  const b=DB.get('borrower');const total=b.loanAmount+b.interestAmount;const outstanding=total-(b.repaid||0);
+  let amt=repMode==='full'?outstanding:parseFloat(document.getElementById('partAmt').value);
+  if(!amt||amt<=0||amt>outstanding){toast('Enter a valid repayment amount','error');return;}
+  b.repaid=(b.repaid||0)+amt;b.walletBalance=Math.max(0,b.walletBalance-amt);
+  b.transactions=b.transactions||[];b.transactions.push({date:new Date().toLocaleDateString(),desc:'Loan Repayment',credit:0,debit:amt});
+  if(b.repaid>=total){b.loanStatus='cleared';b.loanAmount=0;b.interestAmount=0;b.repaid=0;}
+  DB.set('borrower',b);hideModal('rep-m');toast(`Repayment of ${naira(amt)} successful!`);setTimeout(()=>location.reload(),700);
+}
+</script>
+</body></html>

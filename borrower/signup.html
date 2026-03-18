@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account – CrediStack</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <a href="../index.html" class="brand" style="text-decoration:none;"><div class="brand-mark">CS</div><div><div class="brand-name">CrediStack</div><div class="brand-sub">Borrower</div></div></a>
+    <p class="auth-tagline">Join thousands who trust CrediStack for fast, fair loans.</p>
+    <p class="auth-sub">Create your account in under 2 minutes. No paperwork. No long queues.</p>
+    <div class="auth-features">
+      <div class="auth-feat"><div class="auth-feat-icon">📱</div><div class="auth-feat-text"><strong>Fully digital</strong>Complete your entire application from your phone or laptop.</div></div>
+      <div class="auth-feat"><div class="auth-feat-icon">🎯</div><div class="auth-feat-text"><strong>Fair scoring</strong>We look at your real cash flow, not just your credit history.</div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-card a1">
+      <h2 class="display" style="font-size:22px;font-weight:800;margin-bottom:4px;">Create your account</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:22px;">It's free and takes about 2 minutes</p>
+      <div id="err" class="alert alert-error" style="display:none;"></div>
+      <div class="g2 keep2">
+        <div class="field"><label class="label">First Name</label><input class="input" type="text" id="fn" placeholder="Amina"/></div>
+        <div class="field"><label class="label">Last Name</label><input class="input" type="text" id="ln" placeholder="Osei"/></div>
+      </div>
+      <div class="field"><label class="label">Email Address</label><input class="input" type="email" id="email" placeholder="amina@example.com"/></div>
+      <div class="field"><label class="label">Phone Number</label><input class="input" type="tel" id="phone" placeholder="+234 800 000 0000"/></div>
+      <div class="field"><label class="label">Password</label><div class="input-rel"><input class="input" type="password" id="pw" placeholder="Min. 8 characters"/><button class="input-icon" onclick="eyeToggle('pw',this)">👁</button></div></div>
+      <div class="field"><label class="label">Confirm Password</label><div class="input-rel"><input class="input" type="password" id="cpw" placeholder="Repeat password"/><button class="input-icon" onclick="eyeToggle('cpw',this)">👁</button></div></div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:20px;cursor:pointer;line-height:1.5;"><input type="checkbox" id="terms" style="accent-color:var(--blue);margin-top:2px;flex-shrink:0;"/> I agree to the <a href="#" style="color:var(--blue);">Terms of Service</a> and <a href="#" style="color:var(--blue);">Privacy Policy</a></label>
+      <button class="btn btn-blue btn-full btn-lg" onclick="doSignup()">Create Account →</button>
+      <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:14px;">Already have an account? <a href="login.html" style="color:var(--blue);font-weight:600;text-decoration:none;">Sign in</a></p>
+    </div>
+  </div>
+</div>
+<script src="../js/core.js"></script>
+<script>
+function doSignup() {
+  const fn=document.getElementById('fn').value.trim(), ln=document.getElementById('ln').value.trim();
+  const email=document.getElementById('email').value.trim(), phone=document.getElementById('phone').value.trim();
+  const pw=document.getElementById('pw').value, cpw=document.getElementById('cpw').value;
+  const terms=document.getElementById('terms').checked;
+  const err=document.getElementById('err'); err.style.display='none';
+  if(!fn||!ln||!email||!phone||!pw||!cpw){err.textContent='All fields are required.';err.style.display='flex';return;}
+  if(pw!==cpw){err.textContent='Passwords do not match.';err.style.display='flex';return;}
+  if(pw.length<8){err.textContent='Password must be at least 8 characters.';err.style.display='flex';return;}
+  if(!terms){err.textContent='Please accept the terms to continue.';err.style.display='flex';return;}
+  DB.set('pending_reg',{name:fn+' '+ln,email,phone});
+  go('verify-email.html');
+}
+</script>
+</body>
+</html>

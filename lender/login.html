@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Lender Sign In – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="auth-wrap" style="--auth-accent:var(--green);">
+  <div class="auth-left" style="background:linear-gradient(160deg,#064E3B,#065F46);">
+    <a href="../index.html" class="brand" style="text-decoration:none;"><div class="brand-mark" style="background:var(--green);">CS</div><div><div class="brand-name">CrediStack</div><div class="brand-sub">Lender Portal</div></div></a>
+    <p class="auth-tagline">Make smarter lending decisions with AI-powered credit scoring.</p>
+    <p class="auth-sub">Review applications, generate risk scores and disburse approved loans — all from one dashboard.</p>
+    <div class="auth-features">
+      <div class="auth-feat"><div class="auth-feat-icon">🎯</div><div class="auth-feat-text"><strong>Instant credit scores</strong>Bank statement analysis completes in under 60 seconds.</div></div>
+      <div class="auth-feat"><div class="auth-feat-icon">📊</div><div class="auth-feat-text"><strong>Risk band A–D</strong>Every applicant is scored and classified automatically.</div></div>
+      <div class="auth-feat"><div class="auth-feat-icon">🔔</div><div class="auth-feat-text"><strong>Real-time alerts</strong>Get notified the moment a new application arrives.</div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-card a1">
+      <h2 class="display" style="font-size:22px;font-weight:800;margin-bottom:4px;">Lender Sign In</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:22px;">Access your loan management dashboard</p>
+      <div id="err" class="alert alert-error" style="display:none;"></div>
+      <div class="field"><label class="label">Email Address</label><input class="input" type="email" id="email" placeholder="admin@yourfirm.com" autofocus/></div>
+      <div class="field"><label class="label">Password</label><div class="input-rel"><input class="input" type="password" id="pw" placeholder="••••••••"/><button class="input-icon" onclick="eyeToggle('pw',this)">👁</button></div></div>
+      <button class="btn btn-full btn-lg" style="background:var(--green);color:white;" onclick="doLogin()">Sign In to Dashboard</button>
+      <div class="div"></div>
+      <p style="text-align:center;font-size:13px;color:var(--muted);">Borrower? <a href="../borrower/login.html" style="color:var(--blue);font-weight:600;text-decoration:none;">Sign in here</a></p>
+    </div>
+  </div>
+</div>
+<script src="../js/core.js"></script>
+<script>
+function doLogin(){
+  const email=document.getElementById('email').value.trim(),pw=document.getElementById('pw').value;
+  const err=document.getElementById('err');err.style.display='none';
+  if(!email||!pw){err.textContent='Please enter your credentials.';err.style.display='flex';return;}
+  initLender();DB.set('l_auth',true);DB.set('l_email',email);go('dashboard.html');
+}
+document.getElementById('pw')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+</script>
+</body></html>

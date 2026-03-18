@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Email – CrediStack</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+</head>
+<body style="background:var(--surface);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+<div class="auth-card a1" style="max-width:400px;text-align:center;">
+  <div style="width:60px;height:60px;background:var(--blue-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 18px;">📧</div>
+  <h2 class="display" style="font-size:20px;font-weight:800;color:var(--ink);">Check your email</h2>
+  <p style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6;">We've sent a 4-digit verification code to your email. Enter it below to activate your account.</p>
+  <div class="otp-row">
+    <input class="otp-box" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="otp-box" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="otp-box" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="otp-box" type="text" inputmode="numeric" maxlength="1"/>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Resend code in <span id="timer" style="color:var(--blue);font-weight:600;">00:45</span></p>
+  <div id="err" class="alert alert-error" style="display:none;text-align:left;"></div>
+  <button class="btn btn-blue btn-full btn-lg" onclick="verify()">Verify & Continue</button>
+  <p style="margin-top:14px;font-size:12.5px;color:var(--muted);">Wrong email? <a href="signup.html" style="color:var(--blue);font-weight:600;text-decoration:none;">Go back</a></p>
+</div>
+<script src="../js/core.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => countdown('timer', 45));
+function verify() {
+  const code = Array.from(document.querySelectorAll('.otp-box')).map(b=>b.value).join('');
+  const err = document.getElementById('err');
+  if (code.length < 4) { err.textContent='Enter the 4-digit code.'; err.style.display='flex'; return; }
+  const reg = DB.get('pending_reg');
+  if (reg) { initBorrower(reg.name, reg.email, reg.phone); const b=DB.get('borrower'); b.phone=reg.phone; DB.set('borrower',b); DB.del('pending_reg'); }
+  DB.set('b_auth', true);
+  go('dashboard.html');
+}
+</script>
+</body>
+</html>

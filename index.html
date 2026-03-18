@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrediStack – Smart Loan Engine</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    body { background: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .hero { max-width: 640px; width: 100%; text-align: center; }
+    .hero-brand { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 36px; }
+    .hero-mark { width: 52px; height: 52px; border-radius: 14px; background: var(--blue); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 14px; font-weight: 800; color: white; }
+    .hero-name { font-family: var(--display); font-size: 22px; font-weight: 500; color: white;  }
+    h1 { font-family: var(--display); font-size: clamp(28px,5vw,48px); font-weight: 800; color: white; line-height: 1.15; margin-bottom: 14px; }
+    h1 span { color: #60A5FA; }
+    p.sub { font-size: 16px; color: rgba(255,255,255,0.45); line-height: 1.7; margin-bottom: 44px; }
+    .role-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 480px; margin: 0 auto; }
+    .role { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 28px 20px; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 12px; transition: all .25s; }
+    .role:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.22); transform: translateY(-4px); }
+    .role-ico { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .role-ico-b { background: rgba(37,99,235,0.3); border: 1px solid rgba(37,99,235,0.4); }
+    .role-ico-l { background: rgba(5,150,105,0.3); border: 1px solid rgba(5,150,105,0.4); }
+    .role h3 { font-family: var(--display); font-size: 16px; font-weight: 700; color: white; }
+    .role p { font-size: 12px; color: rgba(255,255,255,0.4); text-align: center; line-height: 1.5; }
+    .role .arr { color: rgba(255,255,255,0.25); font-size: 18px; margin-top: 4px; }
+    .foot { margin-top: 32px; font-size: 12px; color: rgba(255,255,255,0.2); }
+    @media(max-width:480px){.role-row{grid-template-columns:1fr;max-width:240px;}}
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-brand">
+      <div class="hero-mark">CS</div>
+      <span class="hero-name">CrediStack</span>
+      
+    </div>
+    <h1>Intelligent <span>Lending</span><br/>Made Simple</h1>
+    
+    <div class="role-row">
+      <a href="borrower/login.html" class="role">
+        <div class="role-ico role-ico-b">🙋</div>
+        <h3>Borrower</h3>
+        <p>Apply for a loan, track your application and manage repayments</p>
+        <span class="arr">→</span>
+      </a>
+      <a href="lender/login.html" class="role">
+        <div class="role-ico role-ico-l">🏦</div>
+        <h3>Lender</h3>
+        <p>Review applications, run credit scores and disburse funds</p>
+        <span class="arr">→</span>
+      </a>
+    </div>
+    <p class="foot">CrediStack Engine &nbsp;·&nbsp; Secure &nbsp;·&nbsp; © 2026</p>
+  </div>
+  <script src="js/core.js"></script>
+</body>
+</html>

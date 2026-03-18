@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Profile – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main">
+<div class="topbar"><div class="topbar-title">My Profile</div><div class="topbar-right"><button class="btn btn-blue btn-sm" onclick="saveProfile()">Save Changes</button></div></div>
+<div class="content"><div class="g2 a1">
+  <div>
+    <div class="card mb-4" style="text-align:center;padding:24px;">
+      <div class="ava ava-blue ava-xl" id="pAva" style="margin:0 auto 12px;"></div>
+      <div class="display" style="font-size:18px;font-weight:800;" id="pName"></div>
+      <div class="c-muted fs-13 mt-3" id="pEmail"></div>
+      <div id="pBadge" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb-3">Account Summary</div>
+      <div class="info-r"><span class="info-lbl">Wallet Balance</span><span class="info-val c-blue" id="pWallet"></span></div>
+      <div class="info-r"><span class="info-lbl">Active Loan</span><span class="info-val" id="pLoan"></span></div>
+      <div class="info-r"><span class="info-lbl">Loan Status</span><span id="pStatus"></span></div>
+      <div class="info-r"><span class="info-lbl">BVN Verified</span><span id="pBVN"></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title mb-4">Personal Information</div>
+    <div class="field"><label class="label">Full Name</label><input class="input" type="text" id="eName"/></div>
+    <div class="field"><label class="label">Email Address</label><input class="input" type="email" id="eEmail"/></div>
+    <div class="field"><label class="label">Phone Number</label><input class="input" type="tel" id="ePhone" placeholder="+234 800 000 0000"/></div>
+    <div class="field"><label class="label">Date of Birth</label><input class="input" type="date" id="eDOB"/></div>
+    <div class="field"><label class="label">Home Address</label><input class="input" type="text" id="eAddr" placeholder="Street, City, State"/></div>
+    <div class="field"><label class="label">Occupation</label><input class="input" type="text" id="eOcc" placeholder="e.g. Business Owner, Civil Servant"/></div>
+  </div>
+</div></div></main><nav class="bot-nav" id="bnav"></nav></div>
+<script src="../js/core.js"></script><script src="../js/borrower.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!bGuard())return;
+  document.getElementById('sbar').innerHTML=bSidebar('profile');
+  document.getElementById('bnav').innerHTML=bMobileNav('profile');
+  const b=DB.get('borrower');
+  const ini=b.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('pAva').textContent=ini;
+  document.getElementById('pName').textContent=b.name;
+  document.getElementById('pEmail').textContent=b.email;
+  document.getElementById('pWallet').textContent=naira(b.walletBalance);
+  document.getElementById('pLoan').textContent=b.loanAmount?naira(b.loanAmount):'None';
+  const sm={pending:'<span class="tag tag-pending">Pending</span>',approved:'<span class="tag tag-approved">Approved</span>',rejected:'<span class="tag tag-rejected">Rejected</span>'};
+  document.getElementById('pStatus').innerHTML=sm[b.loanStatus]||'<span class="tag">No loan</span>';
+  document.getElementById('pBVN').innerHTML=b.bvn?'<span class="tag tag-approved">✓ Verified</span>':'<span class="tag tag-pending">Not set</span>';
+  document.getElementById('pBadge').innerHTML=b.bvn?'<span class="tag tag-approved">Identity Verified</span>':'<span class="tag tag-pending">Identity Pending</span>';
+  document.getElementById('eName').value=b.name;
+  document.getElementById('eEmail').value=b.email;
+  document.getElementById('ePhone').value=b.phone||'';
+  document.getElementById('eDOB').value=b.dob||'';
+  document.getElementById('eAddr').value=b.address||'';
+  document.getElementById('eOcc').value=b.occupation||'';
+});
+function saveProfile(){
+  const b=DB.get('borrower');
+  b.name=document.getElementById('eName').value;
+  b.email=document.getElementById('eEmail').value;
+  b.phone=document.getElementById('ePhone').value;
+  b.dob=document.getElementById('eDOB').value;
+  b.address=document.getElementById('eAddr').value;
+  b.occupation=document.getElementById('eOcc').value;
+  DB.set('borrower',b);
+  toast('Profile updated successfully!');
+  setTimeout(()=>location.reload(),700);
+}
+</script>
+</body></html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Settings – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main">
+<div class="topbar"><div class="topbar-title">Settings</div></div>
+<div class="content">
+  <div class="g2">
+    <!-- Left -->
+    <div>
+      <div class="card a1 mb-4">
+        <div class="card-title mb-4">🏦 Organisation Profile</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+          <div class="ava ava-green" style="width:56px;height:56px;font-size:20px;">LA</div>
+          <div><div style="font-weight:700;font-size:15px;">Lender Admin</div><div class="c-muted fs-12" id="lEmail"></div></div>
+        </div>
+        <div class="field"><label class="label">Organisation Name</label><input class="input" type="text" id="orgName" value="CrediStack Lending Ltd"/></div>
+        <div class="field"><label class="label">Email Address</label><input class="input" type="email" id="orgEmail"/></div>
+        <div class="field"><label class="label">Phone Number</label><input class="input" type="tel" id="orgPhone" placeholder="+234 800 000 0000"/></div>
+        <div class="field"><label class="label">RC Number</label><input class="input" type="text" id="orgRC" placeholder="RC-000000"/></div>
+        <button class="btn btn-blue btn-full" onclick="saveProfile()">Save Profile</button>
+      </div>
+      <div class="card a2">
+        <div class="card-title mb-4">🔑 Change Password</div>
+        <div class="field"><label class="label">Current Password</label><div class="input-rel"><input class="input" type="password" id="cp"/><button class="input-icon" onclick="eyeToggle('cp',this)">👁</button></div></div>
+        <div class="field"><label class="label">New Password</label><div class="input-rel"><input class="input" type="password" id="np" placeholder="Min 8 characters"/><button class="input-icon" onclick="eyeToggle('np',this)">👁</button></div></div>
+        <div class="field"><label class="label">Confirm Password</label><div class="input-rel"><input class="input" type="password" id="cfp"/><button class="input-icon" onclick="eyeToggle('cfp',this)">👁</button></div></div>
+        <div id="pwMsg" style="font-size:12.5px;margin-bottom:10px;display:none;"></div>
+        <button class="btn btn-blue btn-full" onclick="changePw()">Update Password</button>
+      </div>
+    </div>
+    <!-- Right -->
+    <div>
+      <div class="card a1 mb-4">
+        <div class="card-title mb-1">🛡️ Two-Factor Authentication</div>
+        <p class="hint mb-4">Secure your lender account with an extra layer of protection.</p>
+        <div class="set-row">
+          <div class="set-left"><div class="set-ico" style="background:var(--blue-light);">📱</div><div><div class="set-title">Authenticator App (TOTP)</div><div class="set-desc" id="totpDesc">Not enabled</div></div></div>
+          <label class="tog"><input type="checkbox" id="totpT" onchange="toggle2FA(this)"/><span class="tog-track"></span></label>
+        </div>
+        <div id="totpPanel" style="display:none;background:var(--blue-light);border-radius:var(--r);padding:14px;margin-top:10px;">
+          <p style="font-size:12.5px;font-weight:600;margin-bottom:8px;">Enter the 6-digit code sent to your email:</p>
+          <div class="otp-row" style="justify-content:flex-start;gap:6px;margin:0 0 10px;">
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" style="width:40px;height:40px;font-size:16px;"/>
+          </div>
+          <button class="btn btn-blue btn-sm" onclick="confirm2FA()">Confirm & Enable</button>
+        </div>
+        <div class="set-row">
+          <div class="set-left"><div class="set-ico" style="background:var(--green-light);">💬</div><div><div class="set-title">SMS Verification</div><div class="set-desc" id="smsDesc">Not enabled</div></div></div>
+          <label class="tog"><input type="checkbox" id="smsT" onchange="toggleSMS(this)"/><span class="tog-track"></span></label>
+        </div>
+        <div class="set-row">
+          <div class="set-left"><div class="set-ico" style="background:var(--orange-light);">📧</div><div><div class="set-title">Email Login Alerts</div><div class="set-desc">Notify me on every new sign-in</div></div></div>
+          <label class="tog"><input type="checkbox" checked/><span class="tog-track"></span></label>
+        </div>
+      </div>
+      <div class="card a2 mb-4">
+        <div class="card-title mb-1">📱 Device Management</div>
+        <p class="hint mb-4">All devices currently signed in to your lender account.</p>
+        <div id="devList"></div>
+        <button class="btn btn-ghost btn-sm fw mt-3" onclick="signOutAll()">Sign out all other devices</button>
+      </div>
+      <div class="card a3">
+        <div class="card-title mb-1">🔐 Login Activity</div>
+        <p class="hint mb-4">Recent sign-in attempts on your account.</p>
+        <div id="actList"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Loan preferences -->
+  <div class="card a4 mt-4">
+    <div class="card-title mb-4">⚙️ Loan Preferences</div>
+    <div class="g2">
+      <div class="field"><label class="label">Minimum Loan Amount (₦)</label><input class="input" type="number" id="minL" value="20000"/></div>
+      <div class="field"><label class="label">Maximum Loan Amount (₦)</label><input class="input" type="number" id="maxL" value="2000000"/></div>
+      <div class="field"><label class="label">Default Interest Rate (%)</label><input class="input" type="number" id="intR" value="10" step="0.5"/></div>
+      <div class="field"><label class="label">Minimum Score to Approve</label><input class="input" type="number" id="minS" value="65"/></div>
+    </div>
+    <div class="field">
+      <label class="label" style="margin-bottom:8px;">Auto-approve for Risk Band</label>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="checkbox" id="autoA" checked style="accent-color:var(--green);"/> <span style="color:var(--green);font-weight:700;">Band A (80–100)</span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="checkbox" id="autoB" style="accent-color:var(--blue);"/> <span style="color:var(--blue);font-weight:700;">Band B (65–79)</span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="checkbox" id="autoC" style="accent-color:var(--orange);"/> <span style="color:var(--orange);font-weight:700;">Band C (50–64)</span></label>
+      </div>
+    </div>
+    <button class="btn btn-blue btn-sm" onclick="savePrefs()">Save Preferences</button>
+  </div>
+  <!-- Notifications -->
+  <div class="card a4 mt-4">
+    <div class="card-title mb-4">🔔 Notification Preferences</div>
+    <div class="set-row"><div><div class="set-title">New Loan Application</div><div class="set-desc">Alert when a new borrower applies</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-track"></span></label></div>
+    <div class="set-row"><div><div class="set-title">Repayment Received</div><div class="set-desc">Alert when a borrower makes a payment</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-track"></span></label></div>
+    <div class="set-row"><div><div class="set-title">Overdue Payment Alert</div><div class="set-desc">Alert when a payment becomes overdue</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-track"></span></label></div>
+    <div class="set-row"><div><div class="set-title">Daily Portfolio Summary</div><div class="set-desc">Receive a daily email summary</div></div><label class="tog"><input type="checkbox"/><span class="tog-track"></span></label></div>
+  </div>
+</div>
+</main><nav class="bot-nav" id="bnav"></nav></div>
+<script src="../js/core.js"></script><script src="../js/lender.js"></script>
+<script>
+function getLSec(){return DB.get('l_sec')||{twoFA:false,smsAuth:false,devices:[{id:1,name:'Chrome – Windows PC',location:'Lagos, Nigeria',current:true,time:'Now'},{id:2,name:'Safari – iPhone 14',location:'Abuja, Nigeria',current:false,time:'3 days ago'}],loginActivity:[{time:'Just now',device:'Chrome – Windows PC',location:'Lagos, Nigeria',status:'success'},{time:'3 days ago',device:'Safari – iPhone 14',location:'Abuja, Nigeria',status:'success'},{time:'1 week ago',device:'Firefox – MacBook',location:'Lagos, Nigeria',status:'failed'}]};}
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!lGuard())return;
+  document.getElementById('sbar').innerHTML=lSidebar('settings');
+  document.getElementById('bnav').innerHTML=lMobileNav('settings');
+  const email=DB.get('l_email')||'admin@credistack.com';
+  document.getElementById('lEmail').textContent=email;
+  document.getElementById('orgEmail').value=email;
+  const sec=getLSec();
+  document.getElementById('totpT').checked=sec.twoFA;
+  document.getElementById('totpDesc').textContent=sec.twoFA?'✅ Enabled':'Not enabled';
+  document.getElementById('smsT').checked=sec.smsAuth;
+  document.getElementById('smsDesc').textContent=sec.smsAuth?'✅ Enabled':'Not enabled';
+  renderDevs(sec.devices);renderActs(sec.loginActivity);
+  const p=DB.get('l_prefs')||{};
+  if(p.minL)document.getElementById('minL').value=p.minL;
+  if(p.maxL)document.getElementById('maxL').value=p.maxL;
+  if(p.intR)document.getElementById('intR').value=p.intR;
+  if(p.minS)document.getElementById('minS').value=p.minS;
+  initOTP();
+});
+function renderDevs(d){document.getElementById('devList').innerHTML=d.map((v,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface);"><div style="width:36px;height:36px;border-radius:9px;background:${v.current?'var(--blue-light)':'var(--surface)'};display:flex;align-items:center;justify-content:center;font-size:15px;">${v.name.toLowerCase().includes('iphone')||v.name.toLowerCase().includes('android')?'📱':'💻'}</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">${v.name}${v.current?' <span class="tag tag-approved" style="font-size:10px;padding:1px 6px;">Current</span>':''}</div><div class="c-muted fs-12">${v.location} · ${v.time}</div></div>${!v.current?`<button class="btn btn-ghost btn-sm" onclick="removeDev(${i})" style="color:var(--red);font-size:12px;">Remove</button>`:''}</div>`).join('');}
+function renderActs(a){document.getElementById('actList').innerHTML=a.map(v=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--surface);"><span style="font-size:15px;">${v.status==='success'?'✅':'❌'}</span><div style="flex:1;"><div style="font-size:13px;font-weight:600;">${v.device}</div><div class="c-muted fs-12">${v.location} · ${v.time}</div></div><span class="tag ${v.status==='success'?'tag-approved':'tag-rejected'}">${v.status==='success'?'Success':'Failed'}</span></div>`).join('');}
+function toggle2FA(el){if(el.checked){document.getElementById('totpPanel').style.display='block';toast('Verification code sent to your email','info');}else{document.getElementById('totpPanel').style.display='none';const s=getLSec();s.twoFA=false;DB.set('l_sec',s);document.getElementById('totpDesc').textContent='Not enabled';toast('2FA disabled');}}
+function confirm2FA(){const boxes=document.querySelectorAll('#totpPanel .otp-box');const code=Array.from(boxes).map(b=>b.value).join('');if(code.length<6){toast('Enter all 6 digits','error');return;}const s=getLSec();s.twoFA=true;DB.set('l_sec',s);document.getElementById('totpPanel').style.display='none';document.getElementById('totpDesc').textContent='✅ Enabled';toast('2FA enabled!');}
+function toggleSMS(el){const s=getLSec();s.smsAuth=el.checked;DB.set('l_sec',s);document.getElementById('smsDesc').textContent=el.checked?'✅ Enabled':'Not enabled';toast(el.checked?'SMS verification enabled':'SMS verification disabled');}
+function removeDev(i){if(!confirm('Remove this device?'))return;const s=getLSec();s.devices.splice(i,1);DB.set('l_sec',s);renderDevs(s.devices);toast('Device removed');}
+function signOutAll(){if(!confirm('Sign out all other devices?'))return;const s=getLSec();s.devices=s.devices.filter(d=>d.current);DB.set('l_sec',s);renderDevs(s.devices);toast('Signed out of all other devices');}
+function saveProfile(){toast('Profile saved!');}
+function changePw(){const c=document.getElementById('cp').value,n=document.getElementById('np').value,cf=document.getElementById('cfp').value,msg=document.getElementById('pwMsg');msg.style.display='none';if(!c||!n||!cf){msg.style.color='var(--red)';msg.textContent='All fields required.';msg.style.display='block';return;}if(n!==cf){msg.style.color='var(--red)';msg.textContent='Passwords do not match.';msg.style.display='block';return;}if(n.length<8){msg.style.color='var(--red)';msg.textContent='Min 8 characters.';msg.style.display='block';return;}const s=getLSec();s.loginActivity.unshift({time:new Date().toLocaleTimeString(),device:'Password changed',location:'Account Settings',status:'success'});DB.set('l_sec',s);msg.style.color='var(--green)';msg.textContent='✅ Password updated!';msg.style.display='block';document.getElementById('cp').value='';document.getElementById('np').value='';document.getElementById('cfp').value='';}
+function savePrefs(){DB.set('l_prefs',{minL:document.getElementById('minL').value,maxL:document.getElementById('maxL').value,intR:document.getElementById('intR').value,minS:document.getElementById('minS').value});toast('Preferences saved!');}
+</script>
+</body></html>

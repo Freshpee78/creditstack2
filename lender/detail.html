@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Applicant Detail – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main">
+<div class="topbar"><button onclick="back()" class="btn btn-ghost btn-sm">← Back</button><div class="topbar-title" id="pageTitle">Applicant</div><div class="topbar-right" id="topRight"></div></div>
+<div class="content" id="content"><div class="empty" style="padding:48px;"><div class="empty-ico">⏳</div><p class="c-muted">Loading…</p></div></div>
+</main><nav class="bot-nav" id="bnav"></nav></div>
+
+<!-- Processing overlay -->
+<div class="overlay" id="proc-ov" style="pointer-events:none;">
+  <div class="modal" style="text-align:center;padding:36px 24px;">
+    <div class="proc-wrap">
+      <h3 class="display" style="font-size:18px;font-weight:800;color:var(--blue);">Generating Credit Score</h3>
+      <p class="c-muted fs-13" style="margin-top:6px;">Analysing bank statement data…</p>
+      <div class="proc-ring" style="margin:24px 0;">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="54" fill="none" stroke="var(--blue-light)" stroke-width="10"/>
+          <circle id="pRing" cx="65" cy="65" r="54" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" style="stroke-dasharray:339;stroke-dashoffset:339;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .1s;"/>
+        </svg>
+        <div class="proc-pct" id="pPct">0%</div>
+      </div>
+      <ul class="check-ul" id="checkUL">
+        <li id="ci1"><span class="ci">⬜</span>Analysing income &amp; expenses</li>
+        <li id="ci2"><span class="ci">⬜</span>Evaluating liquidity buffer</li>
+        <li id="ci3"><span class="ci">⬜</span>Assessing spending patterns</li>
+        <li id="ci4"><span class="ci">⬜</span>Calculating risk profile</li>
+        <li id="ci5"><span class="ci">⬜</span>Generating final score</li>
+      </ul>
+      <p class="c-muted fs-12 mt-3">This takes about 10 seconds</p>
+    </div>
+  </div>
+</div>
+
+<script src="../js/core.js"></script><script src="../js/lender.js"></script>
+<script>
+let app=null;
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!lGuard())return;
+  document.getElementById('sbar').innerHTML=lSidebar('applications');
+  document.getElementById('bnav').innerHTML=lMobileNav('applications');
+  const id=parseInt(new URLSearchParams(location.search).get('id'));
+  const apps=DB.get('lender_apps')||[];
+  app=apps.find(a=>a.id===id);
+  if(!app){document.getElementById('content').innerHTML='<div class="alert alert-error">Application not found.</div>';return;}
+  renderDetail();
+});
+
+function renderDetail(){
+  const a=app;
+  document.getElementById('pageTitle').textContent=a.name;
+  const sM={new:'tag-new',pending:'tag-pending',approved:'tag-approved',rejected:'tag-rejected'};
+  const sL={new:'New',pending:'Under Review',approved:'Approved',rejected:'Rejected'};
+  document.getElementById('topRight').innerHTML=`<span class="tag ${sM[a.status]}">${sL[a.status]}</span>`;
+  const bC={A:'var(--green)',B:'var(--blue)',C:'var(--orange)',D:'var(--red)'};
+  const bL={A:'Low Risk',B:'Medium Risk',C:'High Risk',D:'Very High Risk'};
+  document.getElementById('content').innerHTML=`
+  <div class="g2">
+    <div>
+      <div class="card a1 mb-4" style="text-align:center;padding:24px;">
+        <div class="ava ava-blue ava-xl" style="margin:0 auto 12px;">${a.initials}</div>
+        <div class="display" style="font-size:20px;font-weight:800;">${a.name}</div>
+        <div class="c-muted fs-13 mt-3">${a.company}</div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          ${a.bvn?'<span class="tag tag-approved">BVN ✓</span>':'<span class="tag tag-pending">BVN Pending</span>'}
+          ${a.bankUploaded?'<span class="tag tag-approved">Statement ✓</span>':'<span class="tag tag-pending">No Statement</span>'}
+        </div>
+      </div>
+      <div class="card a2 mb-4">
+        <div class="card-title mb-3">Contact & Identity</div>
+        <div class="info-r"><span class="info-lbl">Email</span><span class="info-val">${a.email}</span></div>
+        <div class="info-r"><span class="info-lbl">Phone</span><span class="info-val">${a.phone}</span></div>
+        <div class="info-r"><span class="info-lbl">BVN</span><span class="info-val">${a.bvn?'•••••••'+a.bvn.slice(-4):'Not provided'}</span></div>
+        <div class="info-r"><span class="info-lbl">Applied</span><span class="info-val">${a.submittedAt}</span></div>
+      </div>
+      <div class="card a3">
+        <div class="card-title mb-3">💰 Loan Request</div>
+        <div class="info-r"><span class="info-lbl">Amount Requested</span><span class="info-val c-blue display" style="font-size:20px;">${naira(a.amount)}</span></div>
+        <div class="info-r"><span class="info-lbl">Interest (10%)</span><span class="info-val c-red">${naira(a.interest)}</span></div>
+        <div class="info-r"><span class="info-lbl">Total Repayable</span><span class="info-val fw-7">${naira(a.amount+a.interest)}</span></div>
+      </div>
+    </div>
+    <div>
+      ${a.scoreGenerated?renderScore(a):renderGenBtn(a)}
+      ${a.transactions&&a.transactions.length?`
+      <div class="card a3 mt-4">
+        <div class="card-title mb-3">📄 Bank Statement Transactions</div>
+        ${a.transactions.map(t=>`<div class="tx-r"><div class="tx-ico" style="background:${t.credit>0?'var(--green-light)':'var(--red-light)'};">${t.credit>0?'🏦':'💸'}</div><div class="tx-meta"><div class="tx-name">${t.desc}</div><div class="tx-date">${t.date}</div></div><div class="tx-amt ${t.credit>0?'tx-in':'tx-out'}">${t.credit>0?'+':'-'}${naira(t.credit||t.debit)}</div></div>`).join('')}
+      </div>`:''}
+      ${a.status!=='approved'&&a.status!=='rejected'&&a.scoreGenerated?`
+      <div class="flex-c" style="gap:10px;margin-top:16px;">
+        <button class="btn btn-green btn-full btn-lg a4" onclick="approveApp()">✅ Approve Loan</button>
+        <button class="btn btn-red btn-full btn-lg a4" onclick="rejectApp()">❌ Reject</button>
+      </div>`:''}
+      ${a.status==='approved'?'<div class="alert alert-success mt-4">✅ This loan has been approved.</div>':''}
+      ${a.status==='rejected'?'<div class="alert alert-error mt-4">❌ This application was rejected.</div>':''}
+    </div>
+  </div>`;
+}
+
+function renderScore(a){
+  const bC={A:'var(--green)',B:'var(--blue)',C:'var(--orange)',D:'var(--red)'};
+  const bL={A:'Low Risk',B:'Medium Risk',C:'High Risk',D:'Very High Risk'};
+  const r=a.riskBreakdown||{},f=a.financials||{};
+  return `<div class="card a2">
+    <div style="text-align:center;padding:16px 0;">
+      <div class="c-muted fs-12 mb-3">Credit Score</div>
+      <div class="display" style="font-size:64px;font-weight:800;color:${bC[a.band]||'var(--ink)'};">${a.score}</div>
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:20px;background:${bC[a.band]}20;color:${bC[a.band]};font-weight:700;margin-top:8px;">Band ${a.band} &nbsp;·&nbsp; ${bL[a.band]}</div>
+      <div style="margin-top:10px;display:flex;justify-content:center;gap:12px;font-size:11px;color:var(--muted);">
+        <span style="color:var(--green);">A 80–100</span><span style="color:var(--blue);">B 65–79</span><span style="color:var(--orange);">C 50–64</span><span style="color:var(--red);">D 0–49</span>
+      </div>
+    </div>
+    <div class="div"></div>
+    <div class="card-title mb-3">Risk Breakdown</div>
+    ${[['Income Stability',r.incomeStability],['Cash Flow',r.cashFlow],['Liquidity Buffer',r.liquidity],['Expense Consistency',r.expenseConsistency]].map(([l,s])=>`<div class="risk-r"><span class="risk-r-lbl">${l}</span><div class="risk-r-bar"><div class="prog"><div class="prog-fill" style="background:${s>=70?'var(--green)':s>=50?'var(--orange)':'var(--red)'};width:${s}%;"></div></div></div><span class="risk-r-score" style="color:${s>=70?'var(--green)':s>=50?'var(--orange)':'var(--red)'};">${s}</span></div>`).join('')}
+    <div class="div"></div>
+    <div class="card-title mb-3">Financial Summary</div>
+    <div class="info-r"><span class="info-lbl">Avg Monthly Income</span><span class="info-val">${naira(f.avgIncome)}</span></div>
+    <div class="info-r"><span class="info-lbl">Avg Monthly Expenses</span><span class="info-val">${naira(f.avgExpenses)}</span></div>
+    <div class="info-r"><span class="info-lbl">Net Cash Flow</span><span class="info-val c-green">${naira(f.netCashFlow)}</span></div>
+    <div class="info-r"><span class="info-lbl">Debt-to-Income Ratio</span><span class="info-val">${(f.dti||0).toFixed(2)}</span></div>
+  </div>`;
+}
+
+function renderGenBtn(a){
+  return `<div class="card a2" style="text-align:center;padding:32px;">
+    <div style="font-size:44px;margin-bottom:12px;">📊</div>
+    <h3 class="display" style="font-size:17px;font-weight:800;">Score Not Generated</h3>
+    <p class="c-muted fs-13 mt-3 mb-4">Click below to analyse this applicant's bank statement and generate their credit score.</p>
+    ${a.bankUploaded?`<button class="btn btn-blue btn-full btn-lg" onclick="startProcessing()">🔍 Generate Credit Score</button>`:'<div class="alert alert-warning">Bank statement not yet uploaded by applicant.</div>'}
+  </div>`;
+}
+
+function startProcessing(){
+  const ov=document.getElementById('proc-ov');ov.classList.add('open');ov.style.pointerEvents='all';
+  const ring=document.getElementById('pRing'),pct=document.getElementById('pPct');
+  const circ=2*Math.PI*54;const checks=['ci1','ci2','ci3','ci4','ci5'];const steps=[20,40,60,80,100];let cur=0,si=0;
+  const iv=setInterval(()=>{
+    cur=Math.min(cur+1,100);ring.style.strokeDashoffset=circ-(cur/100)*circ;pct.textContent=cur+'%';
+    if(si<steps.length&&cur>=steps[si]){const li=document.getElementById(checks[si]);if(li){li.classList.add('done');li.querySelector('.ci').textContent='✅';}si++;}
+    if(cur>=100){clearInterval(iv);setTimeout(()=>{ov.classList.remove('open');ov.style.pointerEvents='none';
+      const apps=DB.get('lender_apps')||[],idx=apps.findIndex(a=>a.id===app.id);
+      if(idx>-1){const rb=app.riskBreakdown,score=Math.round((rb.incomeStability+rb.cashFlow+rb.liquidity+rb.expenseConsistency)/4),band=score>=80?'A':score>=65?'B':score>=50?'C':'D';apps[idx].score=score;apps[idx].band=band;apps[idx].scoreGenerated=true;apps[idx].status='pending';DB.set('lender_apps',apps);app=apps[idx];}
+      renderDetail();toast('Credit score generated!');
+    },600);}
+  },90);
+}
+
+function updateStatus(st){const apps=DB.get('lender_apps')||[],idx=apps.findIndex(a=>a.id===app.id);if(idx>-1){apps[idx].status=st;DB.set('lender_apps',apps);app=apps[idx];}}
+function approveApp(){if(!confirm(`Approve ${naira(app.amount)} loan for ${app.name}?`))return;updateStatus('approved');const b=DB.get('borrower');if(b&&b.email===app.email){b.loanStatus='approved';DB.set('borrower',b);}toast(`Loan approved for ${app.name}!`);setTimeout(()=>renderDetail(),400);}
+function rejectApp(){if(!confirm(`Reject application from ${app.name}?`))return;updateStatus('rejected');const b=DB.get('borrower');if(b&&b.email===app.email){b.loanStatus='rejected';DB.set('borrower',b);}toast('Application rejected.','error');setTimeout(()=>renderDetail(),400);}
+</script>
+</body></html>

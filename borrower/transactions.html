@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Transactions – CrediStack</title><link rel="stylesheet" href="../css/main.css"/></head>
+<body>
+<div class="shell"><aside class="sidebar" id="sbar"></aside><main class="main"><div class="topbar"><div class="topbar-title">Transactions</div></div><div class="content">
+<div class="card a1 mb-4"><div class="card-head"><span class="card-title">Wallet Transactions</span></div><div id="walletTx"></div></div>
+<div class="card a2" id="bankCard" style="display:none;"><div class="card-head"><span class="card-title">📄 Bank Statement Transactions</span><span class="tag tag-new">Uploaded</span></div><div id="bankTx"></div></div>
+</div></main><nav class="bot-nav" id="bnav"></nav></div>
+<script src="../js/core.js"></script><script src="../js/borrower.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!bGuard())return;
+  document.getElementById('sbar').innerHTML=bSidebar('transactions');
+  document.getElementById('bnav').innerHTML=bMobileNav('transactions');
+  const b=DB.get('borrower');
+  const txs=(b.transactions||[]).reverse();
+  const el=document.getElementById('walletTx');
+  if(!txs.length){el.innerHTML=`<div class="empty"><div class="empty-ico">🧾</div><h3>No transactions yet</h3><p>Apply for a loan to see your transaction history</p></div>`;}
+  else{el.innerHTML=txs.map(t=>`<div class="tx-r"><div class="tx-ico" style="background:${t.credit>0?'var(--green-light)':'var(--red-light)'};">${t.credit>0?'⬇️':'⬆️'}</div><div class="tx-meta"><div class="tx-name">${t.desc}</div><div class="tx-date">${t.date}</div></div><div class="tx-amt ${t.credit>0?'tx-in':'tx-out'}">${t.credit>0?'+':'-'}${naira(t.credit||t.debit)}</div></div>`).join('');}
+  // Bank statement transactions from lender apps
+  const apps=DB.get('lender_apps')||[];
+  const myApp=apps.find(a=>a.email===b.email);
+  if(myApp&&myApp.transactions&&myApp.transactions.length){
+    document.getElementById('bankCard').style.display='block';
+    document.getElementById('bankTx').innerHTML=myApp.transactions.map(t=>`<div class="tx-r"><div class="tx-ico" style="background:${t.credit>0?'var(--green-light)':'var(--blue-light)'};">${t.credit>0?'🏦':'💸'}</div><div class="tx-meta"><div class="tx-name">${t.desc}</div><div class="tx-date">${t.date}</div></div><div class="tx-amt ${t.credit>0?'tx-in':'tx-out'}">${t.credit>0?'+':'-'}${naira(t.credit||t.debit)}</div></div>`).join('');
+  }
+});
+</script></body></html>
